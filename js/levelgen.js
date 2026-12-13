@@ -138,15 +138,15 @@
      through a sequence of distinct, coherent atmospheres. */
   const MOODS = [
     // surf [h,s,v]        haze [h,s,v]         sky [h,s,v]        accent  sun [h,s,k]       light  emis
-    { surf: [0.10, 0.18, 0.62], haze: [0.50, 0.75, 0.035], sky: [0.52, 0.60, 0.09], acc: 0.40, sun: [0.10, 0.45, 1.5], light: 0.50, emis: 0.5 },  // abyssal teal & bone
-    { surf: [0.07, 0.45, 0.55], haze: [0.99, 0.75, 0.030], sky: [0.02, 0.70, 0.07], acc: -0.07, sun: [0.06, 0.65, 1.7], light: 0.05, emis: 0.6 }, // ember cathedral
-    { surf: [0.74, 0.25, 0.60], haze: [0.70, 0.70, 0.035], sky: [0.72, 0.60, 0.10], acc: 0.13, sun: [0.52, 0.35, 1.4], light: 0.85, emis: 0.45 }, // violet nebula
-    { surf: [0.40, 0.45, 0.50], haze: [0.42, 0.65, 0.030], sky: [0.45, 0.50, 0.08], acc: -0.28, sun: [0.12, 0.25, 1.5], light: 0.12, emis: 0.35 }, // jade temple, gold
-    { surf: [0.56, 0.18, 0.72], haze: [0.62, 0.70, 0.040], sky: [0.60, 0.55, 0.12], acc: -0.06, sun: [0.60, 0.30, 1.3], light: 0.55, emis: 0.3 },  // glacier, moonlight
-    { surf: [0.06, 0.55, 0.50], haze: [0.55, 0.35, 0.030], sky: [0.55, 0.30, 0.08], acc: 0.40, sun: [0.10, 0.30, 1.5], light: 0.45, emis: 0.35 },  // copper & verdigris
-    { surf: [0.08, 0.15, 0.24], haze: [0.08, 0.40, 0.015], sky: [0.08, 0.35, 0.04], acc: 0.04, sun: [0.10, 0.50, 1.3], light: 0.10, emis: 0.9 },   // obsidian & gold
-    { surf: [0.98, 0.45, 0.65], haze: [0.60, 0.75, 0.035], sky: [0.58, 0.60, 0.10], acc: -0.48, sun: [0.12, 0.25, 1.4], light: 0.50, emis: 0.35 }, // coral & deep blue
-    { surf: [0.09, 0.35, 0.62], haze: [0.78, 0.50, 0.030], sky: [0.80, 0.45, 0.09], acc: -0.12, sun: [0.05, 0.55, 1.6], light: 0.90, emis: 0.3 }, // sandstone dusk
+    { name: 'Abyssal Teal', surf: [0.10, 0.18, 0.62], haze: [0.50, 0.75, 0.035], sky: [0.52, 0.60, 0.09], acc: 0.40, sun: [0.10, 0.45, 1.5], light: 0.50, emis: 0.5 },  // abyssal teal & bone
+    { name: 'Ember Cathedral', surf: [0.07, 0.45, 0.55], haze: [0.99, 0.75, 0.030], sky: [0.02, 0.70, 0.07], acc: -0.07, sun: [0.06, 0.65, 1.7], light: 0.05, emis: 0.6 }, // ember cathedral
+    { name: 'Violet Nebula', surf: [0.74, 0.25, 0.60], haze: [0.70, 0.70, 0.035], sky: [0.72, 0.60, 0.10], acc: 0.13, sun: [0.52, 0.35, 1.4], light: 0.85, emis: 0.45 }, // violet nebula
+    { name: 'Jade Temple', surf: [0.40, 0.45, 0.50], haze: [0.42, 0.65, 0.030], sky: [0.45, 0.50, 0.08], acc: -0.28, sun: [0.12, 0.25, 1.5], light: 0.12, emis: 0.35 }, // jade temple, gold
+    { name: 'Glacier', surf: [0.56, 0.18, 0.72], haze: [0.62, 0.70, 0.040], sky: [0.60, 0.55, 0.12], acc: -0.06, sun: [0.60, 0.30, 1.3], light: 0.55, emis: 0.3 },  // glacier, moonlight
+    { name: 'Copper & Verdigris', surf: [0.06, 0.55, 0.50], haze: [0.55, 0.35, 0.030], sky: [0.55, 0.30, 0.08], acc: 0.40, sun: [0.10, 0.30, 1.5], light: 0.45, emis: 0.35 },  // copper & verdigris
+    { name: 'Obsidian & Gold', surf: [0.08, 0.15, 0.24], haze: [0.08, 0.40, 0.015], sky: [0.08, 0.35, 0.04], acc: 0.04, sun: [0.10, 0.50, 1.3], light: 0.10, emis: 0.9 },   // obsidian & gold
+    { name: 'Coral Deep', surf: [0.98, 0.45, 0.65], haze: [0.60, 0.75, 0.035], sky: [0.58, 0.60, 0.10], acc: -0.48, sun: [0.12, 0.25, 1.4], light: 0.50, emis: 0.35 }, // coral & deep blue
+    { name: 'Sandstone Dusk', surf: [0.09, 0.35, 0.62], haze: [0.78, 0.50, 0.030], sky: [0.80, 0.45, 0.09], acc: -0.12, sun: [0.05, 0.55, 1.6], light: 0.90, emis: 0.3 }, // sandstone dusk
   ];
 
   function biomeParams(seed, zoneIndex) {
@@ -184,6 +184,7 @@
       ? dihedral(4 + Math.floor(r(41) * 4), 0.3 + r(42) * 0.9) : null;
     return {
       hue,
+      moodName: mood.name,
       hueSpread: 0.06 + r(3) * 0.14,
       sat: Math.max(0.05, mood.surf[1] + (r(4) - 0.5) * 0.16),
       styleBias,
@@ -396,7 +397,15 @@
     };
   }
 
-  const LevelGen = { MOODS, hash32, hashCombine, rnd, srnd, hsv, mixHue, levelParams, zoneOf, biomeParams,
+  /* Human-readable name of a level's terrain (game zone banners). */
+  function terrainName(P) {
+    if (P.biome && P.biome.br) {
+      return { cauliflower: 'Romanesco Bloom', membrane: 'Torn Membranes', lichen: 'Lichen Reef' }[P.biome.br.name] || 'Overgrowth';
+    }
+    return ['Crystal Temples', 'Void Architecture', 'Canyon Lattice', 'Shell Gardens', 'Coral Spirals', 'Overgrowth'][P.style] || 'Unknown';
+  }
+
+  const LevelGen = { MOODS, terrainName, hash32, hashCombine, rnd, srnd, hsv, mixHue, levelParams, zoneOf, biomeParams,
     STYLE_POLY, STYLE_MENGER, STYLE_OCTA, STYLE_ICOSA, STYLE_DIHEDRAL, STYLE_BRANCH, STYLE_TGLAD, STYLE_ANCHOR,
     dihedral, BRANCH_PRESETS };
   global.LevelGen = LevelGen;

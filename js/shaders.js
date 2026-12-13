@@ -573,6 +573,71 @@
   uniform float uProbeOn;
   uniform vec3  uProbe;
 
+  /* GAME GATES: up to 4 glowing rings drawn ANALYTICALLY over the scene
+     (no marching cost): distance from the view ray to each circle, a
+     gaussian core at least ~1 px wide plus a soft halo, hidden behind
+     nearer geometry and fogged by its own distance like the scene.
+     uGateN = 0 (the explorer) skips it entirely. */
+  uniform int   uGateN;
+  uniform vec4  uGateA[4];   // xyz = center (camera-relative, frame K), w = radius
+  uniform vec4  uGateB[4];   // xyz = unit normal, w = intensity
+  uniform vec4  uGateC[4];   // rgb = color, w = 1 for the TARGET ring (aim aids)
+
+  float circleDist(vec3 p, vec3 c, vec3 n, float R) {
+    vec3 w = p - c;
+    float h = dot(w, n);
+    return length(vec2(length(w - h * n) - R, h));
+  }
+  vec3 gateGlow(vec3 rd, float tHit, bool hit, float pix) {
+    vec3 acc = vec3(0.0);
+    for (int i = 0; i < 4; i++) {
+      if (i >= uGateN) break;
+      vec3 c = uGateA[i].xyz; float R = uGateA[i].w;
+      vec3 n = uGateB[i].xyz; float a = uGateB[i].w;
+      // closest point of the ray to the circle: best of a few candidates
+      // (center approach, plane crossing, flanks), then 4 bisection refines
+      float tc = dot(c, rd);
+      float dn = dot(rd, n);
+      float tp = abs(dn) > 1e-4 ? dot(c, n) / dn : tc;
+      float tb = max(tc, 0.0);
+      float best = circleDist(rd * tb, c, n, R);
+      float cand[3] = float[3](tp, tc - 0.8 * R, tc + 0.8 * R);
+      for (int k = 0; k < 3; k++) {
+        float tk = max(cand[k], 0.0);
+        float dk = circleDist(rd * tk, c, n, R);
+        if (dk < best) { best = dk; tb = tk; }
+      }
+      float st = 0.35 * R;
+      for (int k = 0; k < 4; k++) {
+        float t1 = max(tb - st, 0.0), t2 = tb + st;
+        float d1 = circleDist(rd * t1, c, n, R), d2 = circleDist(rd * t2, c, n, R);
+        if (d1 < best) { best = d1; tb = t1; }
+        if (d2 < best) { best = d2; tb = t2; }
+        st *= 0.5;
+      }
+      if (tb <= 0.0) continue;
+      float width = max(R * 0.05, pix * tb * 1.2);
+      float x = best / width;
+      float core = exp(-x * x) * 1.6 + 0.5 / (1.0 + x * x * 0.25);
+      // occlusion by the scene (soft over a few % of the distance)
+      float vis = hit ? clamp((tHit - tb) / (0.04 * tb) + 0.5, 0.0, 1.0) : 1.0;
+      // the ring's own haze (same log-distance law as the scene)
+      float u = tb * uFogMul;
+      float fg = 1.0 - exp(-log(1.0 + u * 0.3) * 0.4342945 * uHaze);
+      acc += uGateC[i].rgb * a * core * (1.0 - 0.8 * fg) * vis;
+      if (uGateC[i].w > 0.5 && abs(dn) > 1e-3 && tp > 0.0) {
+        // target aids: a faint iris filling the ring and the PERFECT circle
+        float rr = length(rd * tp - c) / R;
+        float iris = smoothstep(1.0, 0.6, rr) * 0.05;
+        float pw = max(0.012, pix * tp * 1.2 / R);
+        float perf = exp(-pow((rr - 0.38) / pw, 2.0)) * 0.35;
+        float pvis = hit ? clamp((tHit - tp) / (0.04 * tp) + 0.5, 0.0, 1.0) : 1.0;
+        acc += uGateC[i].rgb * a * (iris + perf) * pvis * (1.0 - 0.8 * fg);
+      }
+    }
+    return acc;
+  }
+
   void main() {
     if (uProbeOn > 0.5) {
       // debug: output map(uProbe) bit-exactly, one byte per pixel in R
@@ -793,6 +858,7 @@
     // tonemap: ACES, partly hue-preserving (plain ACES bleaches saturated
     // brights toward white — the "pale mint" look)
     col *= uLookA.x;
+    if (uGateN > 0) col += gateGlow(rd, t, hit, pix);
     float lumIn = max(dot(col, vec3(0.2126, 0.7152, 0.0722)), 1e-6);
     vec3 tmHue = col * (aces(vec3(lumIn)).x / lumIn);
     col = clamp(mix(aces(col), tmHue, uLookC.y), 0.0, 1.0);

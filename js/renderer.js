@@ -141,6 +141,7 @@
         'uSunDir', 'uSunCol', 'uSkyCol', 'uFogCol', 'uLightN', 'uLightPos',
         'uLightCol', 'uQuality', 'uGlowAmt', 'uProbeOn', 'uProbe',
         'uJitter', 'uFogMul', 'uHaze', 'uSkyBasis', 'uLookA', 'uLookB', 'uLookC', 'uLookD',
+        'uGateN', 'uGateA', 'uGateB', 'uGateC',
       ]) U[name] = gl.getUniformLocation(prog, name);
       return { prog, U };
     }
@@ -476,6 +477,23 @@
       gl.uniform1f(U.uFogMul, world.fogMul || 1);
       gl.uniform1f(U.uProbeOn, opts.probe ? 1 : 0);
       if (opts.probe) gl.uniform3fv(U.uProbe, opts.probe);
+      // game gates (camera-relative, like the lights); none in the explorer
+      const gates = opts.gates || [];
+      const gn = Math.min(4, gates.length);
+      if (!this.gateBuf) this.gateBuf = [new Float32Array(16), new Float32Array(16), new Float32Array(16)];
+      const [GA, GB, GC] = this.gateBuf;
+      for (let i = 0; i < gn; i++) {
+        const g = gates[i], o = i * 4;
+        GA[o] = g.rel[0]; GA[o + 1] = g.rel[1]; GA[o + 2] = g.rel[2]; GA[o + 3] = g.R;
+        GB[o] = g.n[0]; GB[o + 1] = g.n[1]; GB[o + 2] = g.n[2]; GB[o + 3] = g.alpha;
+        GC[o] = g.col[0]; GC[o + 1] = g.col[1]; GC[o + 2] = g.col[2]; GC[o + 3] = g.target ? 1 : 0;
+      }
+      gl.uniform1i(U.uGateN, gn);
+      if (gn) {
+        gl.uniform4fv(U.uGateA, GA);
+        gl.uniform4fv(U.uGateB, GB);
+        gl.uniform4fv(U.uGateC, GC);
+      }
 
       const W = this.canvas.width, H = this.canvas.height;
       if (!accumulating) {

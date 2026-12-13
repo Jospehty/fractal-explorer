@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#03050a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="MOTE — steer a mote of light through glowing rings, shrinking forever deeper into an infinite fractal.">
+<title>MOTE — an infinite dive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/game.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='30' fill='none' stroke='%23ffd58a' stroke-width='9'/><circle cx='50' cy='50' r='7' fill='%23eef4ff'/></svg>">
+</head>
+<body>
+<canvas id="view"></canvas>
+<div id="fx"></div>
+<div id="flash"></div>
+
+<div id="hud" class="hidden">
+  <div id="topbar">
+    <div id="depth"><span class="lbl">depth</span><span id="depthVal">×10<sup>0.0</sup></span></div>
+    <div id="lightbar"><div id="lightfill"></div></div>
+    <div id="rings"></div>
+  </div>
+  <button id="pauseBtn" class="iconbtn" aria-label="Pause">II</button>
+  <div id="reticle"></div>
+  <div id="arrow" class="hidden"></div>
+  <div id="popup"></div>
+  <div id="banner"><div class="b1"></div><div class="b2"></div><div class="b3"></div></div>
+  <div id="stick" class="hidden"><div id="knob"></div></div>
+  <div id="hint"></div>
+</div>
+
+<div id="title" class="screen hidden">
+  <div id="plat"><claude-people></claude-people><claude-comment></claude-comment><claude-share></claude-share></div>
+  <div class="logo">MOTE</div>
+  <div class="tag">an infinite dive</div>
+  <div class="how">Fly through the rings — each one shrinks you deeper into an endless fractal.
+    Your light fades: rings, perfect centers and daring close passes keep it alive.</div>
+  <div class="btns">
+    <button id="bDive" class="b primary">Dive</button>
+    <button id="bDaily" class="b">Daily <small id="dailyNo"></small></button>
+  </div>
+  <div class="best" id="bestLine"></div>
+  <div class="opts">
+    <button id="oAssist" class="o"></button>
+    <button id="oZen" class="o"></button>
+    <button id="oSound" class="o"></button>
+    <button id="oInvert" class="o"></button>
+  </div>
+  <div class="foot" id="foot"></div>
+</div>
+
+<div id="pause" class="screen sheet hidden">
+  <div class="card">
+    <div class="h">Paused</div>
+    <div class="btns" style="width:100%">
+      <button id="bResume" class="b primary">Resume</button>
+      <button id="bPhoto2" class="b">Save photo</button>
+      <button id="bQuit" class="b">Menu</button>
+    </div>
+    <div class="hint2">Hold still and the view sharpens into a clean still · tap it to hide this card</div>
+  </div>
+</div>
+
+<div id="over" class="screen sheet hidden">
+  <div class="card">
+    <div class="h" id="oHead">Your light went out</div>
+    <div class="big" id="oDepth"></div>
+    <div class="newbest hidden" id="oNew">New best</div>
+    <div class="stats" id="oStats"></div>
+    <div class="btns" style="width:100%">
+      <button id="bAgain" class="b primary">Dive again</button>
+      <button id="bPhoto" class="b">Save photo</button>
+      <button id="bMenu" class="b">Menu</button>
+    </div>
+    <div class="hint2" id="oSeed"></div>
+  </div>
+</div>
+
+<div id="photo" class="screen hidden">
+  <img id="photoImg" alt="Your photo of the dive">
+  <div class="phint" id="photoHint"></div>
+  <button id="bPhotoClose" class="b">Close</button>
+</div>
+
+<div id="toast"></div>
+<div id="boot">charging light…</div>
+
+<script src="js/vec.js"></script>
+<script src="js/levelgen.js"></script>
+<script src="js/world.js"></script>
+<script src="js/shaders.js"></script>
+<script src="js/renderer.js"></script>
+<script src="js/dive.js"></script>
+<script src="js/sfx.js"></script>
+<script src="js/seeds.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

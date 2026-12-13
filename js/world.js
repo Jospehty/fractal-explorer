@@ -514,6 +514,12 @@
          rebases.) */
       this.skyBasis = V.mIdent();
       this.lights = [];                     // {pos (frame K), col, radius, intensity, level}
+      /* Anchors: anything else that lives at a WORLD location (game gates,
+         the ship's size...). Every chart change calls anchor.carry(M, b, k):
+         points map x -> M x + b, directions -> normalize(M d), lengths
+         scale by k. (Same affines the lights ride; see _carryAnchors.) */
+      this.anchors = [];
+      this.chartEpoch = 0;                  // bumps on every chart change
       this._litLevels = new Set();          // levels that already spawned their light (never respawn)
       this.autoLights = true;               // O key: disable to place lights manually only
       this.timeSec = 0;                     // world clock (advanced by tick) for light fade-ins
@@ -542,11 +548,16 @@
       // (camera, lights, sky basis — the sun direction derives from it)
       this.camPos = V.add(V.mMulV(aff.M, this.camPos), aff.b);
       for (const L of this.lights) L.pos = V.add(V.mMulV(aff.M, L.pos), aff.b);
+      this._carryAnchors(aff.M, aff.b, 1);
       this._rotSky(aff.M);
       // a motion in flight (moveCamera) is re-charted with everything else,
       // or the camera would bounce back across the crease it just crossed
       if (this._moveDir) this._moveDir = V.norm(V.mMulV(aff.M, this._moveDir));
       this.pendingRot = V.mMul(this._rotPart(aff.M), this.pendingRot);
+    }
+    _carryAnchors(M, b, k) {
+      this.chartEpoch++;
+      for (const a of this.anchors) a.carry(M, b, k);
     }
     _rotSky(M) {
       this.skyBasis = V.mMul(this._rotPart(M), this.skyBasis);
@@ -950,6 +961,7 @@
         L.radius *= s;
         L.intensity *= s2;
       }
+      this._carryAnchors(r.M, bAff, s);
       this._rotSky(r.M);
       this.pendingRot = V.mMul(this._rotPart(r.M), this.pendingRot);
       this.camPos = r.x;
@@ -991,6 +1003,7 @@
         L.radius /= s;
         L.intensity /= s2;
       }
+      this._carryAnchors(invM, V.scale(V.mMulV(invM, bb), -1), 1 / s);
       this._rotSky(invM);
       this.pendingRot = V.mMul(this._rotPart(invM), this.pendingRot);
       this.camPos = pre;
